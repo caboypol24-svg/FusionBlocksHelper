@@ -65,6 +65,8 @@ class OverlaySidebarService : Service() {
     private var cfg: CalibrationConfig = CalibrationConfig.DEFAULT
     private var hintsActive = false
     private var calibrating = false
+    private var lastTraySignature = -1L
+    private var solvingNow = false
 
     private var screenW = 1080
     private var screenH = 2400
@@ -72,10 +74,10 @@ class OverlaySidebarService : Service() {
 
     private val scanRunnable = object : Runnable {
         override fun run() {
-            if (hintsActive && !calibrating) {
-                captureAndSolve()
+            if (hintsActive && !calibrating && !solvingNow) {
+                checkTrayAndSolveIfNeeded()
             }
-            bgHandler?.postDelayed(this, 600L)
+            bgHandler?.postDelayed(this, 450L)
         }
     }
 
@@ -165,7 +167,6 @@ class OverlaySidebarService : Service() {
             WindowManager.LayoutParams.TYPE_PHONE
         }
 
-        // 1. Full-screen non-touchable hint renderer
         hintOverlayView = HintOverlayView(this)
         val hintParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -178,7 +179,6 @@ class OverlaySidebarService : Service() {
         )
         windowManager.addView(hintOverlayView, hintParams)
 
-        // 2. Right-edge pullable sidebar
         sidebarView = LayoutInflater.from(this).inflate(R.layout.overlay_sidebar, null)
         sidebarPanel = sidebarView.findViewById(R.id.sidebarPanel)
         tvStatus = sidebarView.findViewById(R.id.tvSidebarHintStatus)
@@ -200,7 +200,6 @@ class OverlaySidebarService : Service() {
             y = 0
         }
 
-        // Allow pulling left/tapping to open the sidebar & dragging vertically
         var startY = 0
         var touchStartY = 0f
         var touchStartX = 0f
@@ -228,7 +227,6 @@ class OverlaySidebarService : Service() {
                     val dx = touchStartX - event.rawX
                     val dy = kotlin.math.abs(event.rawY - touchStartY)
                     if (dx < 25f && dy < 15f) {
-                        // Simple tap toggles sidebar drawer
                         sidebarPanel.visibility =
                             if (sidebarPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
                     }
@@ -241,6 +239,7 @@ class OverlaySidebarService : Service() {
         switchHint.setOnCheckedChangeListener { _, isChecked ->
             hintsActive = isChecked
             calibrating = false
+            lastTraySignature = -1L
             tvStatus.text = if (isChecked) "হিন্ট: চালু" else "হিন্ট: বন্ধ"
             hintOverlayView.updateState(cfg, emptyList(), hintsActive, false)
         }
@@ -260,6 +259,7 @@ class OverlaySidebarService : Service() {
             }
             cfg = cfg.copy(gridSize = nextSize)
             CalibrationStore.save(this, cfg)
+            lastTraySignature = -1L
             btnGridSize.text = "গ্রিড: ${nextSize}×${nextSize}"
             hintOverlayView.updateState(cfg, emptyList(), hintsActive, calibrating)
         }
@@ -275,9 +275,9 @@ class OverlaySidebarService : Service() {
         windowManager.addView(sidebarView, sidebarParams)
     }
 
-    private fun captureAndSolve() {
-        val image = imageReader?.acquireLatestImage() ?: return
-        try {
+    private fun acquireFrame(): Bitmap? {
+        val image = imageReader?.acquireLatestImage() ?: return null
+        return try {
             val plane = image.planes[0]
             val buffer = plane.buffer
             val pixelStride = plane.pixelStride
@@ -292,25 +292,64 @@ class OverlaySidebarService : Service() {
             rawBitmap.copyPixelsFromBuffer(buffer)
             val frame = Bitmap.createBitmap(rawBitmap, 0, 0, image.width, image.height)
             rawBitmap.recycle()
-
-            val detection = detector.detect(frame, cfg)
-            val hints = solver.solve(detection.board, detection.pieces)
-            frame.recycle()
-
-            mainHandler.post {
-                if (hintsActive && !calibrating) {
-                    hintOverlayView.updateState(cfg, hints, true, false)
-                    tvStatus.text = if (hints.isNotEmpty()) {
-                        "হিন্ট: ${hints.size}টি ব্লক প্রস্তুত"
-                    } else {
-                        "বোর্ড স্ক্যান হচ্ছে..."
-                    }
-                }
-            }
+            frame
         } catch (_: Throwable) {
-            // Skip malformed frame safely
+            null
         } finally {
             image.close()
+        }
+    }
+
+    private fun checkTrayAndSolveIfNeeded() {
+        val probe = acquireFrame() ?: return
+        val sig = try {
+            detector.traySignature(probe, cfg)
+        } finally {
+            probe.recycle()
+        }
+
+        // Only re-capture and re-solve when the bottom tray actually changed
+        if (sig == lastTraySignature) return
+
+        solvingNow = true
+        mainHandler.post {
+            hintOverlayView.visibility = View.INVISIBLE
+            // Wait ~120ms so MediaProjection delivers a clean frame with zero hint overlay boxes
+            bgHandler?.postDelayed({
+                try {
+                    val cleanFrame = acquireFrame()
+                    if (cleanFrame != null) {
+                        val detection = detector.detect(cleanFrame, cfg)
+                        val hints = solver.solve(detection.board, detection.pieces)
+                        val cleanSig = detector.traySignature(cleanFrame, cfg)
+                        cleanFrame.recycle()
+                        lastTraySignature = cleanSig
+
+                        mainHandler.post {
+                            hintOverlayView.visibility = View.VISIBLE
+                            if (hintsActive && !calibrating) {
+                                hintOverlayView.updateState(cfg, hints, true, false)
+                                tvStatus.text = if (hints.isNotEmpty()) {
+                                    "হিন্ট: ${hints.size}টি ব্লক প্রস্তুত"
+                                } else {
+                                    "বোর্ড স্ক্যান হচ্ছে..."
+                                }
+                            }
+                            solvingNow = false
+                        }
+                    } else {
+                        mainHandler.post {
+                            hintOverlayView.visibility = View.VISIBLE
+                            solvingNow = false
+                        }
+                    }
+                } catch (_: Throwable) {
+                    mainHandler.post {
+                        hintOverlayView.visibility = View.VISIBLE
+                        solvingNow = false
+                    }
+                }
+            }, 120L)
         }
     }
 

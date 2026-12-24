@@ -3,7 +3,7 @@ package com.helper.fusionblocks
 import android.content.Context
 
 object CalibrationStore {
-    private const val PREF_NAME = "fusion_blocks_calibration"
+    private const val PREF_NAME = "fusion_blocks_calibration_v2"
 
     fun load(context: Context): CalibrationConfig {
         val sp = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)

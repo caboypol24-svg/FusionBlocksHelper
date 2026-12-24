@@ -34,7 +34,7 @@ class HintOverlayView(context: Context) : View(context) {
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.BLACK
-        textSize = 36f
+        textSize = 34f
         isFakeBoldText = true
         textAlign = Paint.Align.CENTER
     }
@@ -73,6 +73,13 @@ class HintOverlayView(context: Context) : View(context) {
                 canvas.drawLine(boardRect.left + i * cw, boardRect.top, boardRect.left + i * cw, boardRect.bottom, calPaint)
                 canvas.drawLine(boardRect.left, boardRect.top + i * ch, boardRect.right, boardRect.top + i * ch, calPaint)
             }
+            val padX = trayRect.width() * 0.045f
+            val innerL = trayRect.left + padX
+            val innerR = trayRect.right - padX
+            val slotW = (innerR - innerL) / 3f
+            for (s in 1 until 3) {
+                canvas.drawLine(innerL + s * slotW, trayRect.top, innerL + s * slotW, trayRect.bottom, calPaint)
+            }
             calPaint.strokeWidth = 5f
             return
         }
@@ -82,11 +89,14 @@ class HintOverlayView(context: Context) : View(context) {
         val n = config.gridSize
         val cellW = boardRect.width() / n
         val cellH = boardRect.height() / n
+        val padX = trayRect.width() * 0.045f
+        val innerL = trayRect.left + padX
+        val innerR = trayRect.right - padX
+        val slotW = (innerR - innerL) / 3f
 
-        // Draw each recommended placement (1, 2, 3) on the board
         hints.forEachIndexed { orderIdx, hint ->
             val color = slotColors[hint.slotIndex.coerceIn(0, 2)]
-            val alphaFill = if (orderIdx == 0) 95 else 48
+            val alphaFill = if (orderIdx == 0) 105 else 52
             fillPaint.color = Color.argb(alphaFill, Color.red(color), Color.green(color), Color.blue(color))
             strokePaint.color = color
             strokePaint.strokeWidth = if (orderIdx == 0) 7f else 4f
@@ -116,20 +126,19 @@ class HintOverlayView(context: Context) : View(context) {
                 }
             }
 
-            // Draw step order badge on the target placement
+            // Number badge on the board target
             if (labelPlaced) {
                 badgePaint.color = color
-                canvas.drawCircle(labelX, labelY, 22f, badgePaint)
-                canvas.drawText("${hint.slotIndex + 1}", labelX, labelY + 13f, textPaint)
+                canvas.drawCircle(labelX, labelY, 21f, badgePaint)
+                canvas.drawText("${hint.slotIndex + 1}", labelX, labelY + 12f, textPaint)
             }
 
-            // Draw matching badge above the corresponding slot in the bottom tray
-            val slotW = trayRect.width() / 3f
-            val tx = trayRect.left + (hint.slotIndex + 0.5f) * slotW
-            val ty = trayRect.top - 16f
+            // Matching number badge centered directly above the piece inside the blue tray
+            val tx = innerL + (hint.slotIndex + 0.5f) * slotW
+            val ty = trayRect.top + 26f
             badgePaint.color = color
-            canvas.drawCircle(tx, ty, 20f, badgePaint)
-            canvas.drawText("${hint.slotIndex + 1}", tx, ty + 12f, textPaint)
+            canvas.drawCircle(tx, ty, 19f, badgePaint)
+            canvas.drawText("${hint.slotIndex + 1}", tx, ty + 11f, textPaint)
         }
     }
 }

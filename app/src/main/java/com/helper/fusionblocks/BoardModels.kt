@@ -45,16 +45,17 @@ data class CalibrationConfig(
     )
 
     companion object {
+        // Calibrated directly from Fusion Blocks screenshot (with inline ad banner beside tray)
         val DEFAULT = CalibrationConfig(
             gridSize = 8,
-            boardLeftRatio = 0.06f,
-            boardTopRatio = 0.22f,
-            boardRightRatio = 0.94f,
-            boardBottomRatio = 0.68f,
-            trayLeftRatio = 0.06f,
-            trayTopRatio = 0.72f,
-            trayRightRatio = 0.94f,
-            trayBottomRatio = 0.88f
+            boardLeftRatio = 0.1076f,
+            boardTopRatio = 0.1967f,
+            boardRightRatio = 0.8916f,
+            boardBottomRatio = 0.5818f,
+            trayLeftRatio = 0.0756f,
+            trayTopRatio = 0.7641f,
+            trayRightRatio = 0.6427f,
+            trayBottomRatio = 0.8997f
         )
     }
 }
