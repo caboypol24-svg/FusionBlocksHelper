@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_dark"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fusion Blocks Helper"
+            android:textColor="@color/text_primary"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Fusion Blocks - A Puzzle Game (com.fusion.block.puzzle)"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@color/surface_dark"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="স্ট্যাটাস: প্রস্তুত"
+                android:textColor="@color/accent_cyan"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="3dp"
+                android:text="১. ওভারলে পারমিশন দিন
+২. স্ক্রিন ক্যাপচার ও সাইডবার চালু করুন
+৩. গেম খুলে ডান দিকের সাইডবার টানুন
+৪. প্রথমবার 'সেটআপ' দিয়ে বোর্ড ও ব্লকের ঘর মিলিয়ে নিন"
+                android:textColor="@color/text_primary"
+                android:textSize="13.5sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnOverlayPermission"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="20dp"
+            android:text="১. ওভারলে পারমিশন দিন (Draw Over Apps)"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnStartHelper"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/accent_emerald"
+            android:text="২. সাইডবার চালু ও গেমে কানেক্ট করুন"
+            android:textAllCaps="false"
+            android:textColor="#06281E"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnLaunchGame"
+            android:layout_width="match_parent"
+            android:layout_height="50dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/surface_dark"
+            android:text="৩. Fusion Blocks গেম ওপেন করুন"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary" />
+
+        <Button
+            android:id="@+id/btnStopHelper"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/accent_rose"
+            android:text="সাইডবার বন্ধ করুন (Stop)"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary" />
+
+    </LinearLayout>
+</ScrollView>

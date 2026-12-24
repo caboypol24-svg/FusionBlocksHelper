@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/sidebarRoot"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <!-- Right-edge pull tab (always visible when collapsed) -->
+    <LinearLayout
+        android:id="@+id/sidebarHandle"
+        android:layout_width="28dp"
+        android:layout_height="88dp"
+        android:background="@drawable/bg_sidebar_handle"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <View
+            android:layout_width="4dp"
+            android:layout_height="34dp"
+            android:background="#22D3EE" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="◀"
+            android:textColor="#22D3EE"
+            android:textSize="11sp" />
+    </LinearLayout>
+
+    <!-- Slide-out drawer panel (starts hidden) -->
+    <LinearLayout
+        android:id="@+id/sidebarPanel"
+        android:layout_width="196dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_sidebar_panel"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Fusion Helper"
+            android:textColor="#F8FAFC"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvSidebarHintStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="হিন্ট: বন্ধ"
+            android:textColor="#94A3B8"
+            android:textSize="11.5sp" />
+
+        <Switch
+            android:id="@+id/switchHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="চালু / বন্ধ"
+            android:textColor="#F8FAFC"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btnCalibrate"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#1E293B"
+            android:padding="0dp"
+            android:text="বোর্ড সেটআপ"
+            android:textAllCaps="false"
+            android:textColor="#22D3EE"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnGridSize"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="#1E293B"
+            android:padding="0dp"
+            android:text="গ্রিড: 8×8"
+            android:textAllCaps="false"
+            android:textColor="#F8FAFC"
+            android:textSize="12sp" />
+
+        <Button
+            android:id="@+id/btnHidePanel"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="#334155"
+            android:padding="0dp"
+            android:text="সাইডবার লুকান"
+            android:textAllCaps="false"
+            android:textColor="#F8FAFC"
+            android:textSize="11.5sp" />
+
+        <Button
+            android:id="@+id/btnCloseService"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="#991B1B"
+            android:padding="0dp"
+            android:text="সম্পূর্ণ বন্ধ"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="11.5sp" />
+    </LinearLayout>
+</LinearLayout>
